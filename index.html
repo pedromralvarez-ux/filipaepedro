@@ -186,7 +186,12 @@ footer{text-align:center;padding:34px 15px 48px;color:#62684a;font-style:italic;
 </section>
 </main>
 <footer>Com carinho,<br><span style="font-size:25px">Filipa &amp; Pedro</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://fmigmhroyedgjefpdhdx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_n4wtl18gS6RPHx0qa339BQ_gLVQKsfp";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 function copyIban(){
  const value="PT50356000019109973934550";
  if(navigator.clipboard && window.isSecureContext){
@@ -196,27 +201,41 @@ function copyIban(){
   document.getElementById("copy-message").textContent="NIB copiado. Obrigado!";
  }
 }
-document.getElementById("rsvp-form").addEventListener("submit",function(e){
+document.getElementById("rsvp-form").addEventListener("submit", async function(e){
  e.preventDefault();
- const f=new FormData(this);
- const name1=f.get("name1");
- const name2=f.get("name2");
- const lines=[
-  "Confirmação de presença — Filipa & Pedro",
-  "Convidado 1: "+name1,
-  "Presença: "+(f.get("attendance1")||"Não indicado"),
-  "Restrições alimentares: "+(f.get("diet1")||"Não indicadas")
- ];
- if(name2 || f.get("attendance2") || f.get("diet2")){
-  lines.push("Convidado 2: "+(name2||"Não indicado"));
-  lines.push("Presença: "+(f.get("attendance2")||"Não indicado"));
-  lines.push("Restrições alimentares: "+(f.get("diet2")||"Não indicadas"));
+ const form = this;
+ const f = new FormData(form);
+ const message = document.getElementById("form-message");
+ const submitButton = form.querySelector('button[type="submit"]');
+ const name1 = String(f.get("name1") || "").trim();
+ const name2 = String(f.get("name2") || "").trim();
+ const attendance2 = f.get("attendance2") || null;
+ if ((name2 && !attendance2) || (!name2 && attendance2)) {
+  message.textContent = "Indiquem o nome e a presença do segundo convidado, ou deixem ambos em branco.";
+  return;
  }
- if(f.get("message")) lines.push("Mensagem: "+f.get("message"));
- const subject=encodeURIComponent("Confirmação de presença — "+name1+(name2?" e "+name2:""));
- const body=encodeURIComponent(lines.join("\\n"));
- document.getElementById("form-message").textContent="A abrir o email para enviar a confirmação…";
- window.location.href="mailto:silveirafilipa@hotmail.com?subject="+subject+"&body="+body;
+ const payload = {
+  guest1_name: name1,
+  guest1_attendance: f.get("attendance1"),
+  guest1_diet: f.get("diet1") || null,
+  guest2_name: name2 || null,
+  guest2_attendance: attendance2,
+  guest2_diet: name2 ? (f.get("diet2") || null) : null,
+  message: String(f.get("message") || "").trim() || null
+ };
+ submitButton.disabled = true;
+ message.textContent = "A enviar a confirmação…";
+ try {
+  const { error } = await supabaseClient.from("rsvp_responses").insert([payload]);
+  if (error) throw error;
+  form.reset();
+  message.textContent = "Confirmação recebida! Muito obrigado pelo carinho. Estamos à vossa espera!";
+ } catch (error) {
+  console.error("Erro ao guardar RSVP:", error);
+  message.textContent = "Não foi possível enviar agora. Por favor, tentem novamente dentro de momentos.";
+ } finally {
+  submitButton.disabled = false;
+ }
 });
 </script>
 </body></html>
