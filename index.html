@@ -88,8 +88,10 @@ footer{text-align:center;padding:34px 15px 48px;color:#62684a;font-style:italic;
 
 
 /* Lettering harmonised with “UM DIA PARA CELEBRARMOS JUNTOS” */
-.detail p{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:400;letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
+.detail p{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:400;letter-spacing:.13em;text-transform:uppercase;color:var(--ink);line-height:1.5;min-height:1.5em;display:flex;align-items:center;justify-content:center;margin:5px 0 10px}
 .venue-place{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:400;letter-spacing:.13em;text-transform:uppercase;color:var(--ink);font-style:normal}
+.note{font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,2vw,18px);font-weight:400;letter-spacing:.13em;text-transform:uppercase;line-height:2.05}
+.gift p:not(.small){font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,2vw,18px);font-weight:400;letter-spacing:.13em;text-transform:uppercase;line-height:2.05}
 
 </style>
 </head>
@@ -180,7 +182,7 @@ footer{text-align:center;padding:34px 15px 48px;color:#62684a;font-style:italic;
   <button class="button" type="submit">Enviar confirmação</button>
   <div id="form-message" aria-live="polite"></div>
  </form>
- <p class="small" style="text-align:center;max-width:600px;margin:18px auto 0">Ao enviar, será aberta uma mensagem no vosso email com a confirmação preenchida. A recolha automática ficará ligada na versão publicada.</p>
+ <p class="small" style="text-align:center;max-width:600px;margin:18px auto 0">A confirmação será enviada diretamente e em segurança. Muito obrigado!</p>
 </section>
 </main>
 <footer>Com carinho,<br><span style="font-size:25px">Filipa &amp; Pedro</span></footer>
